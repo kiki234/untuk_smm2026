@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Monitoring Baterai AMR</title>
+    <title>Monitoring Baterai AMR & Kontrol EVC</title>
     <style>
         :root {
             --bg-color: #f4f7f6;
@@ -189,7 +189,7 @@
     <div class="container">
         <div class="header">
             <h2>Sistem Monitoring & Kontrol Jarak Jauh</h2>
-            <p>Pemantauan Voltase Baterai AMR, Auto Restart AMR & Rekap Statistik</p>
+            <p>Pemantauan Voltase Baterai AMR, Auto Restart EVC & Rekap Statistik</p>
         </div>
 
         <!-- TABEL DAFTAR PELANGGAN -->
@@ -205,7 +205,7 @@
                             <th class="text-center">No</th>
                             <th>Nama Pelanggan</th>
                             <th class="text-center">Voltase Baterai AMR</th>
-                            <th class="text-center">Status AMR</th>
+                            <th class="text-center">Status EVC</th>
                             <th class="text-center">Jml Restart</th>
                             <th class="text-center">Jml ON</th>
                             <th class="text-center">Jml OFF</th>
@@ -223,7 +223,7 @@
         <!-- PANEL KONTROL -->
         <div class="card control-panel" id="controlPanel">
             <h3 id="panelCustomerName">Nama Pelanggan</h3>
-            <p style="color: #666; font-size: 0.9rem; margin-top: 4px;">Panel Deteksi Baterai AMR & Terminal Kontrol AMR</p>
+            <p style="color: #666; font-size: 0.9rem; margin-top: 4px;">Panel Deteksi Baterai AMR & Terminal Kontrol EVC</p>
 
             <!-- STATISTIK PER PELANGGAN -->
             <div class="stats-grid">
@@ -256,9 +256,9 @@
                     </div>
                 </div>
 
-                <!-- Box Kontrol AMR -->
+                <!-- Box Kontrol EVC -->
                 <div style="flex: 1; min-width: 260px; padding: 15px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h4 style="margin-top: 0;">Status Perangkat AMR</h4>
+                    <h4 style="margin-top: 0;">Status Perangkat EVC</h4>
                     <div class="device-state-box" style="margin-top: 0;">
                         <div id="panelDeviceState" class="device-state-text" style="background-color: var(--success);">ON (AKTIF)</div>
                     </div>
@@ -313,7 +313,6 @@
                 let stateBadge = '';
                 if (cust.state === 'ON') stateBadge = '<span class="badge badge-success">ON</span>';
                 else if (cust.state === 'OFF') stateBadge = '<span class="badge badge-danger">OFF</span>';
-                else if (cust.state === 'RESTARTING') stateBadge = '<span class="badge badge-info">RESTARTING...</span>';
                 else if (cust.state === 'PROCESSING') stateBadge = '<span class="badge badge-warning">MEMPROSES...</span>';
 
                 tr.innerHTML = `
@@ -413,6 +412,10 @@
                 }, 50);
             } else if (randomVolt >= 11.00 && randomVolt < 12.00) {
                 addLog(`[Waspada] Voltase baterai AMR ${customer.name} berada di rentang 11.0V - <12.0V.`);
+                // POP-UP UNTUK VOLTASE DIBAWAH 12.0V S.D. 11.0V
+                setTimeout(() => {
+                    alert(`PERINGATAN (WASPADA)\n\nVoltase Baterai AMR ${customer.name} saat ini ${randomVolt.toFixed(2)}V (berada di rentang 11.00V - <12.00V).\nHarap pantau kondisi baterai secara berkala.`);
+                }, 50);
             }
         }
 
@@ -430,34 +433,24 @@
             stateElem.style.backgroundColor = "var(--warning)";
             stateElem.style.color = "#000";
 
-            addLog(`[Aksi] Mengirim perintah ${command} ke AMR ${customerName}...`);
+            addLog(`[Aksi] Mengirim perintah ${command} ke EVC ${customerName}...`);
 
             setTimeout(() => {
-                addLog(`[Status] AMR ${customerName} berhasil dieksekusi menjadi: ${command}`);
-
                 if (command === 'ON') {
                     customer.state = 'ON';
                     customer.onCount += 1;
+                    addLog(`[Status] EVC ${customerName} berhasil dieksekusi menjadi: ON`);
                 }
                 else if (command === 'OFF') {
                     customer.state = 'OFF';
                     customer.offCount += 1;
+                    addLog(`[Status] EVC ${customerName} berhasil dieksekusi menjadi: OFF`);
                 }
                 else if (command === 'RESTART') {
-                    customer.state = 'RESTARTING';
                     customer.restartCount += 1;
-                    stateElem.innerText = "BERHASIL RESTART (MENYALA KEMBALI...)";
-                    stateElem.style.backgroundColor = "var(--info)";
-                    stateElem.style.color = "white";
-                    renderTable();
-                    updatePanelUI(customer);
-
-                    setTimeout(() => {
-                        customer.state = 'ON';
-                        renderTable();
-                        updatePanelUI(customer);
-                    }, 3000);
-                    return;
+                    customer.state = 'ON';
+                    customer.onCount += 1;
+                    addLog(`[Status] EVC ${customerName} berhasil di-RESTART dan status berubah menjadi: ON`);
                 }
 
                 renderTable();
@@ -482,7 +475,7 @@
                             <th>No</th>
                             <th>Nama Pelanggan</th>
                             <th>Voltase Baterai AMR (V)</th>
-                            <th>Status AMR</th>
+                            <th>Status EVC</th>
                             <th>Jumlah Restart</th>
                             <th>Jumlah ON</th>
                             <th>Jumlah OFF</th>
@@ -522,13 +515,13 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `Laporan_Monitoring_AMR_AMR_${timestamp}.xls`;
+            a.download = `Laporan_Monitoring_AMR_EVC_${timestamp}.xls`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
 
-            addLog(`[Export] File Laporan_Monitoring_AMR_AMR_${timestamp}.xls berhasil diunduh.`);
+            addLog(`[Export] File Laporan_Monitoring_AMR_EVC_${timestamp}.xls berhasil diunduh.`);
         }
 
         window.onload = () => {
