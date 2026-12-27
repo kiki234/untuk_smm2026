@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Monitoring Baterai AMR & Kontrol EVC</title>
+    <title>Monitoring Baterai AMR & Kontrol AMR</title>
     <style>
         :root {
             --bg-color: #f4f7f6;
@@ -189,7 +189,7 @@
     <div class="container">
         <div class="header">
             <h2>Sistem Monitoring & Kontrol Jarak Jauh</h2>
-            <p>Pemantauan Voltase Baterai AMR, Auto Restart EVC & Rekap Statistik</p>
+            <p>Pemantauan Voltase Baterai AMR, Auto Restart AMR & Rekap Statistik</p>
         </div>
 
         <!-- TABEL DAFTAR PELANGGAN -->
@@ -205,7 +205,7 @@
                             <th class="text-center">No</th>
                             <th>Nama Pelanggan</th>
                             <th class="text-center">Voltase Baterai AMR</th>
-                            <th class="text-center">Status EVC</th>
+                            <th class="text-center">Status AMR</th>
                             <th class="text-center">Jml Restart</th>
                             <th class="text-center">Jml ON</th>
                             <th class="text-center">Jml OFF</th>
@@ -223,7 +223,7 @@
         <!-- PANEL KONTROL -->
         <div class="card control-panel" id="controlPanel">
             <h3 id="panelCustomerName">Nama Pelanggan</h3>
-            <p style="color: #666; font-size: 0.9rem; margin-top: 4px;">Panel Deteksi Baterai AMR & Terminal Kontrol EVC</p>
+            <p style="color: #666; font-size: 0.9rem; margin-top: 4px;">Panel Deteksi Baterai AMR & Terminal Kontrol AMR</p>
 
             <!-- STATISTIK PER PELANGGAN -->
             <div class="stats-grid">
@@ -256,9 +256,9 @@
                     </div>
                 </div>
 
-                <!-- Box Kontrol EVC -->
+                <!-- Box Kontrol AMR -->
                 <div style="flex: 1; min-width: 260px; padding: 15px; border: 1px solid #ddd; border-radius: 8px;">
-                    <h4 style="margin-top: 0;">Status Perangkat EVC</h4>
+                    <h4 style="margin-top: 0;">Status Perangkat AMR</h4>
                     <div class="device-state-box" style="margin-top: 0;">
                         <div id="panelDeviceState" class="device-state-text" style="background-color: var(--success);">ON (AKTIF)</div>
                     </div>
@@ -430,10 +430,10 @@
             stateElem.style.backgroundColor = "var(--warning)";
             stateElem.style.color = "#000";
 
-            addLog(`[Aksi] Mengirim perintah ${command} ke EVC ${customerName}...`);
+            addLog(`[Aksi] Mengirim perintah ${command} ke AMR ${customerName}...`);
 
             setTimeout(() => {
-                addLog(`[Status] EVC ${customerName} berhasil dieksekusi menjadi: ${command}`);
+                addLog(`[Status] AMR ${customerName} berhasil dieksekusi menjadi: ${command}`);
 
                 if (command === 'ON') {
                     customer.state = 'ON';
@@ -482,7 +482,7 @@
                             <th>No</th>
                             <th>Nama Pelanggan</th>
                             <th>Voltase Baterai AMR (V)</th>
-                            <th>Status EVC</th>
+                            <th>Status AMR</th>
                             <th>Jumlah Restart</th>
                             <th>Jumlah ON</th>
                             <th>Jumlah OFF</th>
@@ -522,13 +522,13 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `Laporan_Monitoring_AMR_EVC_${timestamp}.xls`;
+            a.download = `Laporan_Monitoring_AMR_AMR_${timestamp}.xls`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
 
-            addLog(`[Export] File Laporan_Monitoring_AMR_EVC_${timestamp}.xls berhasil diunduh.`);
+            addLog(`[Export] File Laporan_Monitoring_AMR_AMR_${timestamp}.xls berhasil diunduh.`);
         }
 
         window.onload = () => {
